@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saradha Matric Hr. Sec. School - Parent Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 font-sans antialiased text-slate-800 flex justify-center min-h-screen">
+
+  <div class="w-full max-w-md bg-white min-h-screen flex flex-col shadow-2xl relative border-x border-slate-100">
+    
+    <header class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-5 pt-6 pb-6 rounded-b-[2rem] shadow-md">
+      <div class="flex items-center gap-3">
+        <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center p-1 shadow-inner shrink-0">
+          <img src="https://drive.google.com/thumbnail?id=14gMATz9nolOAzPppBxW9ZiJriu-5x1tZ&sz=s400" alt="Saradha School Logo" class="w-full h-full object-contain rounded-full">
+        </div>
+        
+        <div class="flex-1 min-w-0">
+          <h1 class="text-base font-bold tracking-tight leading-tight uppercase break-words">Saradha Matric. Hr. Sec. School</h1>
+          <p class="text-[10px] text-indigo-200 font-medium truncate mt-0.5">Sirukadambur, Gingee - 604 202</p>
+          <span class="inline-block bg-white/20 text-white text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full mt-1.5 backdrop-blur-sm">Parent Portal</span>
+        </div>
+        
+        <button onclick="fetchSchoolData()" class="bg-white/10 hover:bg-white/20 p-2 rounded-full backdrop-blur-sm cursor-pointer transition-colors shrink-0">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-white"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-5 py-6 overflow-y-auto space-y-6 pb-24">
+      
+      <div>
+        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">📢 School Announcements</h2>
+        <div id="annements-container" class="space-y-3">
+          <p class="text-xs text-slate-400 italic">Loading announcements...</p>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">📝 Daily Homework</h2>
+        <div id="homework-container" class="space-y-3">
+          <p class="text-xs text-slate-400 italic">Loading homework assignments...</p>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">📅 Upcoming Exams</h2>
+        <div id="exams-container" class="bg-slate-50 rounded-xl p-4 border border-slate-100 space-y-3">
+          <p class="text-xs text-slate-400 italic">Loading exam schedules...</p>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-5 rounded-2xl shadow-lg">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="bg-indigo-500/30 p-2 rounded-lg text-indigo-300">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm">Instant Result Publication</h3>
+            <p class="text-[11px] text-indigo-200">Verify official marks cards instantly.</p>
+          </div>
+        </div>
+        <div class="space-y-2 mt-4">
+          <label class="text-[10px] font-bold text-indigo-300 uppercase tracking-wider block">Enter Student Roll Number</label>
+          <div class="flex gap-2">
+            <input type="text" id="rollNoInput" placeholder="e.g., 11116" class="bg-white/10 border border-white/20 text-white placeholder-white/40 text-sm rounded-xl px-3 py-2 flex-1 focus:outline-none focus:border-indigo-400">
+            <button onclick="searchResult()" class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold text-xs px-4 py-2 rounded-xl transition-all duration-200">
+              Search
+            </button>
+          </div>
+        </div>
+        
+        <div id="result-display" class="mt-4 pt-4 border-t border-white/10 hidden text-xs space-y-1.5"></div>
+      </div>
+
+    </main>
+
+    <nav class="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-100 px-8 py-3 flex justify-between items-center rounded-t-2xl shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+      <button class="flex flex-col items-center text-indigo-600"><i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] font-medium mt-1">Home</span></button>
+      <button class="flex flex-col items-center text-slate-400 hover:text-slate-600"><i data-lucide="clipboard-list" class="w-5 h-5"></i><span class="text-[10px] font-medium mt-1">Exams</span></button>
+      <button class="flex flex-col items-center text-slate-400 hover:text-slate-600"><i data-lucide="user-check" class="w-5 h-5"></i><span class="text-[10px] font-medium mt-1">Results</span></button>
+    </nav>
+
+  </div>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+    const API_URL = "https://script.google.com/macros/s/AKfycbz7BJCAoJtaMeT_FW9DSDu1r3WgQTir4LDttCfQHlQdTPbXBz15mF6JExfhYaK_0mU/exec";
+
+    // Fetch and populate core dashboard metrics
+    async function fetchSchoolData() {
+      try {
+        const response = await fetch(API_URL);
+        const data = await response.json();
+        
+        // Populate Announcements
+        const noticeContainer = document.getElementById('annements-container');
+        noticeContainer.innerHTML = data.announcements.length ? '' : '<p class="text-xs text-slate-400 italic">No recent announcements.</p>';
+        data.announcements.forEach(item => {
+          noticeContainer.innerHTML += `
+            <div class="bg-amber-50 border-l-4 border-l-amber-500 rounded-r-xl p-4 shadow-sm">
+              <div class="flex justify-between items-start">
+                <h3 class="font-bold text-slate-800 text-sm">${item.title}</h3>
+                <span class="text-[10px] bg-amber-200/60 text-amber-800 px-2 py-0.5 rounded-full font-medium">Class: ${item.target}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.message}</p>
+              <span class="text-[10px] text-slate-400 block mt-2">Posted: ${item.date}</span>
+            </div>`;
+        });
+
+        // Populate Homework
+        const homeworkContainer = document.getElementById('homework-container');
+        homeworkContainer.innerHTML = data.homework.length ? '' : '<p class="text-xs text-slate-400 italic">No homework listed for today.</p>';
+        data.homework.forEach(item => {
+          homeworkContainer.innerHTML += `
+            <div class="bg-white border border-slate-100 rounded-xl p-4 shadow-sm flex items-start gap-3">
+              <div class="bg-indigo-100 text-indigo-600 p-2 rounded-lg"><i data-lucide="book-open" class="w-5 h-5"></i></div>
+              <div class="flex-1">
+                <div class="flex justify-between items-center">
+                  <h4 class="font-bold text-sm text-slate-700">${item.subject}</h4>
+                  <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">${item.className}</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">${item.details}</p>
+                <span class="text-[9px] text-slate-400 block mt-1">Date: ${item.date}</span>
+              </div>
+            </div>`;
+        });
+
+        // Populate Exam Schedules
+        const examsContainer = document.getElementById('exams-container');
+        examsContainer.innerHTML = data.exams.length ? '' : '<p class="text-xs text-slate-400 italic">No upcoming exams found.</p>';
+        data.exams.forEach(item => {
+          examsContainer.innerHTML += `
+            <div class="flex justify-between items-center border-b border-slate-200/60 pb-2 last:border-0 last:pb-0">
+              <div>
+                <p class="text-xs font-bold text-slate-700">${item.examName} (${item.subject})</p>
+                <p class="text-[10px] text-slate-400">Target Class: ${item.className}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-xs font-bold text-indigo-600">${item.date}</p>
+                <p class="text-[10px] text-slate-400">${item.time}</p>
+              </div>
+            </div>`;
+        });
+        
+        lucide.createIcons();
+      } catch (error) {
+        console.error("Data synchronization error:", error);
+      }
+    }
+
+    // Dynamic Individual Student Report Card Lookup
+    async function searchResult() {
+      const rollNo = document.getElementById('rollNoInput').value.trim();
+      const displayNode = document.getElementById('result-display');
+      if(!rollNo) return alert("Please type a roll number first.");
+      
+      displayNode.classList.remove('hidden');
+      displayNode.innerHTML = '<p class="text-indigo-300 animate-pulse">Searching database records...</p>';
+      
+      try {
+        const response = await fetch(`${API_URL}?rollNo=${rollNo}`);
+        const data = await response.json();
+        
+        if(data.result) {
+          displayNode.innerHTML = `
+            <p class="font-bold text-emerald-400 text-sm mb-1">${data.result.name} (${data.result.className})</p>
+            <p class="text-indigo-200 font-medium mb-2">Exam: ${data.result.examName}</p>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1 bg-white/5 p-2 rounded-lg font-mono text-[11px]">
+              <div>Language: <span class="font-bold text-white">${data.result.lang1}</span></div>
+              <div>English: <span class="font-bold text-white">${data.result.english}</span></div>
+              <div>Maths: <span class="font-bold text-white">${data.result.maths}</span></div>
+              <div>Science: <span class="font-bold text-white">${data.result.science}</span></div>
+              <div>Social: <span class="font-bold text-white">${data.result.social}</span></div>
+              <div class="border-t border-white/20 mt-1 pt-1 font-bold text-indigo-300 text-xs">Total: ${data.result.total}</div>
+            </div>
+            <p class="text-[11px] text-slate-300 italic mt-2">Remarks: "${data.result.remarks}"</p>
+          `;
+        } else {
+          displayNode.innerHTML = '<p class="text-rose-400">No student record matched this roll number.</p>';
+        }
+      } catch (error) {
+        displayNode.innerHTML = '<p class="text-rose-400">Search failed. Verify connectivity status.</p>';
+      }
+    }
+
+    // Run engine on load
+    window.onload = () => {
+      fetchSchoolData();
+    };
+  </script>
+</body>
+</html>
